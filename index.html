@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bond Analytics">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Bond Analytics — калькулятор облигаций</title>
+<style>
+:root{--bg:#0b1220;--panel:#121d30;--panel2:#18263c;--line:#293952;--text:#edf3fb;--muted:#9aabc1;--accent:#69a7ff;--green:#42d6a4;--red:#ff7b83}
+*{box-sizing:border-box}body{margin:0;padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(145deg,#0b1220,#101b2c);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:26px max(22px,calc((100% - 1220px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{font-size:22px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--accent)}.sub{color:var(--muted);font-size:12px}
+main{max-width:1220px;margin:26px auto;padding:0 20px 50px}.hero{display:flex;justify-content:space-between;align-items:end;gap:20px;margin-bottom:22px}.hero h1{font-size:28px;margin:0 0 4px}.hero p{margin:0;color:var(--muted)}
+.pill{border:1px solid #31527b;color:#b9d7ff;border-radius:999px;padding:6px 12px;font-size:12px;white-space:nowrap}
+.grid{display:grid;grid-template-columns: minmax(320px, .95fr) minmax(420px,1.35fr);gap:18px}.panel{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 12px 35px #0002}
+h2{font-size:17px;margin:0 0 16px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted)}
+input,select{width:100%;background:#0d1728;color:var(--text);border:1px solid #30425d;border-radius:9px;padding:10px 11px;font:inherit;min-width:0}input:focus,select:focus{outline:2px solid #427fc8;border-color:transparent}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;background:var(--accent);color:#071326}button.secondary{background:#22344e;color:#dceaff;border:1px solid #3a506e}button:hover{filter:brightness(1.08)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.kpi{background:#0d1728;border:1px solid #263953;border-radius:12px;padding:14px}.kpi .name{font-size:12px;color:var(--muted)}.kpi .value{font-size:23px;font-weight:800;margin-top:3px}.positive{color:var(--green)}.negative{color:var(--red)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.metric{padding:11px 12px;background:#152239;border-radius:10px;display:flex;justify-content:space-between;gap:10px}.metric span:first-child{color:var(--muted);font-size:12px}.metric strong{font-variant-numeric:tabular-nums}
+.note{font-size:12px;color:var(--muted);margin-top:14px}.tabs{display:flex;gap:8px;margin:18px 0}.tab{padding:8px 12px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:13px}.tab.active{background:#1b3555;color:#dcecff;border-color:#416b9c}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #26364e;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}
+.bar{height:8px;background:#26364e;border-radius:10px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4c91e8,#42d6a4);width:0}
+.footer{margin-top:18px;color:var(--muted);font-size:11px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.hero{align-items:start;flex-direction:column}.fields{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){main{padding:0 12px 30px}.panel{padding:15px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.kpi .value{font-size:19px}header{padding:18px 14px}}
+</style></head>
+<body>
+<header><div><div class="brand">BOND <span>ANALYTICS</span></div><div class="sub">Международный анализ облигаций</div></div><div class="pill">ПРОТОТИП · РУЧНОЙ РАСЧЁТ</div></header>
+<main>
+<div class="hero"><div><h1>Калькулятор облигаций</h1><p>Доходность, денежные потоки и процентный риск в одном окне.</p></div><div class="sub">Расчёты выполняются локально в браузере</div></div>
+<div class="grid">
+<section class="panel">
+<h2>Параметры облигации</h2>
+<div class="fields">
+<div class="field full"><label>Название / тикер</label><input id="name" value="Пример облигации" /></div>
+<div class="field"><label>ISIN (необязательно)</label><input id="isin" placeholder="Например, XS..." /></div>
+<div class="field"><label>Валюта</label><select id="currency"><option>EUR</option><option>USD</option><option>RUB</option><option>GBP</option><option>CHF</option><option>JPY</option><option>Другая</option></select></div>
+<div class="field"><label>Рыночная цена (% номинала)</label><input id="price" type="number" step="0.001" value="97.5"></div>
+<div class="field"><label>Номинал одной облигации</label><input id="face" type="number" step="0.01" value="1000"></div>
+<div class="field"><label>Количество облигаций</label><input id="qty" type="number" step="1" value="10"></div>
+<div class="field"><label>Годовой купон (%)</label><input id="coupon" type="number" step="0.001" value="5"></div>
+<div class="field"><label>Выплат в год</label><select id="freq"><option value="1">1 — ежегодно</option><option value="2" selected>2 — раз в полгода</option><option value="4">4 — ежеквартально</option><option value="12">12 — ежемесячно</option><option value="0">0 — без купона</option></select></div>
+<div class="field"><label>Дата расчёта / покупки</label><input id="settle" type="date"></div>
+<div class="field"><label>Дата погашения</label><input id="maturity" type="date"></div>
+<div class="field"><label>Инфляция в год (%)</label><input id="inflation" type="number" step="0.1" value="2.5"></div>
+<div class="field"><label>Комиссии на покупку (%)</label><input id="fee" type="number" step="0.01" value="0"></div>
+<div class="field"><label>Налог на купоны и прибыль (%)</label><input id="tax" type="number" step="0.1" value="0"></div>
+</div>
+<div class="actions"><button id="calc">Рассчитать доходность</button><button class="secondary" id="reset">Сбросить пример</button></div>
+<div class="note">Цена вводится в процентах от номинала. Для первого прототипа предполагается постоянный купон и погашение по номиналу. Амортизация, оферта, плавающий купон и специальные day-count conventions будут отдельными режимами.</div>
+</section>
+<section class="panel">
+<h2>Результаты анализа</h2>
+<div class="kpis">
+<div class="kpi"><div class="name">Доходность к погашению (YTM)</div><div class="value positive" id="ytm">—</div></div>
+<div class="kpi"><div class="name">Реальная доходность</div><div class="value" id="real">—</div></div>
+<div class="kpi"><div class="name">Стоимость покупки</div><div class="value" id="cost">—</div></div>
+<div class="kpi"><div class="name">Купонный доход за год</div><div class="value" id="annual">—</div></div>
+</div>
+<div class="metrics">
+<div class="metric"><span>Текущая купонная доходность</span><strong id="current">—</strong></div>
+<div class="metric"><span>Денежный купон за период</span><strong id="payment">—</strong></div>
+<div class="metric"><span>НКД на одну облигацию*</span><strong id="accrued">—</strong></div>
+<div class="metric"><span>Срок до погашения</span><strong id="term">—</strong></div>
+<div class="metric"><span>Дюрация Маколея</span><strong id="mac">—</strong></div>
+<div class="metric"><span>Модифицированная дюрация</span><strong id="mod">—</strong></div>
+<div class="metric"><span>Выпуклость (приближённо)</span><strong id="conv">—</strong></div>
+<div class="metric"><span>Оценка изменения цены при +1 п.п.</span><strong id="shock">—</strong></div>
+</div>
+<div style="margin-top:18px"><div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>Цена к номиналу</span><strong id="priceLabel">—</strong></div><div class="bar"><i id="priceBar"></i></div></div>
+<div class="note">* НКД оценивается по упрощённому календарному методу. YTM рассчитана по будущим денежным потокам и фактическому числу дней/365; налоговый и комиссионный эффекты в YTM не включены.</div>
+</section></div>
+<section class="panel" style="margin-top:18px">
+<h2>Предстоящие денежные потоки</h2>
+<div style="overflow:auto"><table><thead><tr><th>Дата</th><th>Купон</th><th>Погашение</th><th>Всего на 1 шт.</th><th>Всего по позиции</th></tr></thead><tbody id="flows"><tr><td colspan="5" style="text-align:center;color:#9aabc1">Нажмите «Рассчитать доходность»</td></tr></tbody></table></div>
+<div class="footer">Bond Analytics · Учебный аналитический прототип. Не является инвестиционной рекомендацией. Для реальных сделок проверьте условия выпуска, налоги, комиссии, календарь и источник котировок.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(x,c='EUR',d=2)=>Number.isFinite(x)?new Intl.NumberFormat('ru-RU',{style:'currency',currency:c,maximumFractionDigits:d,minimumFractionDigits:d}).format(x):'—';
+const pct=x=>Number.isFinite(x)?(x*100).toLocaleString('ru-RU',{maximumFractionDigits:3})+'%':'—';
+const date0=s=>{let [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const iso=d=>d.toISOString().slice(0,10);
+const days=(a,b)=>(b-a)/86400000;
+function addMonths(date,n){let d=new Date(date);let day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+n);let last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,last));return d}
+function schedule(settle,mat,freq){if(freq===0)return [mat];let step=12/freq, dates=[],d=new Date(mat);while(d>settle){dates.unshift(new Date(d));d=addMonths(d,-step);if(dates.length>1000)break;}return dates}
+function solveYtm(price, flows, settle){let f=y=>flows.reduce((s,x)=>s+x.amount/Math.pow(1+y,days(settle,x.date)/365),0)-price;let lo=-.95,hi=5;if(f(lo)*f(hi)>0)return NaN;for(let i=0;i<180;i++){let mid=(lo+hi)/2;if(f(mid)>0)lo=mid;else hi=mid;}return (lo+hi)/2}
+function calculate(){
+try{
+let c=$('currency').value==='Другая'?'EUR':$('currency').value;
+let pricePct=+$('price').value,face=+$('face').value,qty=+$('qty').value,coupon=+$('coupon').value/100,freq=+$('freq').value,inf=+$('inflation').value/100,fee=+$('fee').value/100,tax=+$('tax').value/100;
+let settle=date0($('settle').value),mat=date0($('maturity').value);
+if(!Number.isFinite(pricePct)||pricePct<=0||face<=0||qty<=0||mat<=settle||coupon<0||freq<0)throw Error('Проверьте цену, номинал, количество и даты.');
+let dates=schedule(settle,mat,freq),periodCoupon=freq?face*coupon/freq:0;
+let prev=freq?addMonths(dates[0],-12/freq):settle, next=dates[0];
+let accr=freq?periodCoupon*Math.max(0,Math.min(1,days(prev,settle)/days(prev,next))):0;
+let clean=face*pricePct/100,dirty=clean+accr, purchase=dirty*qty*(1+fee);
+let flows=dates.map((d,i)=>({date:d,coupon:periodCoupon,principal:i===dates.length-1?face:0,amount:periodCoupon+(i===dates.length-1?face:0)}));
+let future=flows.filter(x=>x.date>settle);
+let y=solveYtm(dirty,future,settle);
+let pv=future.map(x=>x.amount/Math.pow(1+y,days(settle,x.date)/365));
+let pvsum=pv.reduce((a,b)=>a+b,0);
+let mac=pv.reduce((s,v,i)=>s+v/pvsum*days(settle,future[i].date)/365,0);
+let mod=mac/(1+y);
+let conv=pv.reduce((s,v,i)=>{let t=days(settle,future[i].date)/365;return s+v*t*(t+1)/Math.pow(1+y,2)},0)/pvsum;
+let term=days(settle,mat)/365,annual=face*coupon, current=annual/clean;
+let real=(1+y)/(1+inf)-1, shock=-mod*.01;
+$('ytm').textContent=pct(y);$('real').textContent=pct(real);$('real').className='value '+(real>=0?'positive':'negative');
+$('cost').textContent=fmt(purchase,c);$('annual').textContent=fmt(annual*qty,c);
+$('current').textContent=pct(current);$('payment').textContent=fmt(periodCoupon,c);
+$('accrued').textContent=fmt(accr,c);$('term').textContent=term.toFixed(2).replace('.',',')+' года';
+$('mac').textContent=mac.toFixed(3);$('mod').textContent=mod.toFixed(3);$('conv').textContent=conv.toFixed(3);$('shock').textContent=pct(shock);
+$('priceLabel').textContent=pricePct.toFixed(3).replace('.',',')+'%';$('priceBar').style.width=Math.max(0,Math.min(100,pricePct))+'%';
+$('flows').innerHTML=future.map(x=>`<tr><td>${iso(x.date)}</td><td>${fmt(x.coupon,c)}</td><td>${fmt(x.principal,c)}</td><td>${fmt(x.amount,c)}</td><td>${fmt(x.amount*qty,c)}</td></tr>`).join('')||'<tr><td colspan="5">Нет будущих выплат</td></tr>';
+}catch(e){alert(e.message||'Не удалось выполнить расчёт. Проверьте входные данные.')}
+}
+function defaults(){let now=new Date(),settle=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));$('settle').value=iso(settle);$('maturity').value=iso(new Date(Date.UTC(now.getFullYear()+3,now.getMonth(),now.getDate())));$('name').value='Пример облигации';$('isin').value='';$('currency').value='EUR';$('price').value=97.5;$('face').value=1000;$('qty').value=10;$('coupon').value=5;$('freq').value=2;$('inflation').value=2.5;$('fee').value=0;$('tax').value=0;calculate()}
+$('calc').addEventListener('click',calculate);$('reset').addEventListener('click',defaults);defaults();
+</script><script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body></html>
